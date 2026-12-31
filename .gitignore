@@ -1,0 +1,17 @@
+*
+!*/
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/AGENTS.md
+!/.github/ISSUE_TEMPLATE/change.md
+!/.github/pull_request_template.md
+!/lab/*.py
+!/lab/*.in
+!/tests/test_lab.py
+!/docs/*.md
+!/.github/workflows/test.yml
+**/.env*
+**/__pycache__/
+**/*.pem
+**/*.key
