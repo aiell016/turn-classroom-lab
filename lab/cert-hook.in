@@ -1,0 +1,13 @@
+#!/bin/sh
+# Install as a root-owned Certbot deploy hook. Only use this on a single-domain lab.
+set -eu
+umask 077
+dir=/etc/turn-lab
+host=$(sed -n 's/^realm=//p' "$dir/turnserver.conf")
+[ "$RENEWED_LINEAGE" = "/etc/letsencrypt/live/$host" ] || exit 0
+openssl verify -verify_hostname "$host" -untrusted "$RENEWED_LINEAGE/chain.pem" "$RENEWED_LINEAGE/cert.pem"
+install -o root -g labrelay -m 0640 "$RENEWED_LINEAGE/fullchain.pem" "$dir/chain.pem.new"
+install -o root -g labrelay -m 0640 "$RENEWED_LINEAGE/privkey.pem" "$dir/key.pem.new"
+mv "$dir/chain.pem.new" "$dir/chain.pem"
+mv "$dir/key.pem.new" "$dir/key.pem"
+if systemctl is-active --quiet turn-lab.service; then systemctl restart turn-lab.service; fi

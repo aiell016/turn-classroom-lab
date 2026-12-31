@@ -1,0 +1,25 @@
+[Unit]
+Description=Classroom TURN exercise
+After=network-online.target ufw.service
+Wants=network-online.target
+StartLimitBurst=3
+StartLimitIntervalSec=120
+
+[Service]
+User=labrelay
+Group=labrelay
+RuntimeDirectory=turn-lab
+RuntimeDirectoryMode=0700
+ExecStartPre=+/usr/sbin/nft -f /etc/turn-lab/guard.nft
+ExecStart=/usr/bin/turnserver -c /etc/turn-lab/turnserver.conf
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

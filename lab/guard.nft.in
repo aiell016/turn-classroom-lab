@@ -1,0 +1,9 @@
+# Installed atomically by the privileged systemd pre-start step.
+destroy table ip course_relay
+table ip course_relay {
+  chain local_peer {
+    type filter hook output priority -145; policy accept;
+    meta skuid @UID@ ip daddr @IP@ oifname "lo" ip saddr @IP@ udp sport 55000-55063 udp dport 55000-55063 counter return
+    meta skuid @UID@ ip daddr @IP@ counter drop
+  }
+}
