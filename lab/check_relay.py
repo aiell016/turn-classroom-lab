@@ -75,6 +75,9 @@ def allocate(stack, cfg, transport):
     ip = cfg["relay-ip"]
     sock = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM if transport == "udp" else socket.SOCK_STREAM))
     sock.settimeout(4)
+    # On this host, replies to a public client address would hit the
+    # relay-only output guard. Keep client traffic distinct from peer data.
+    sock.bind(("127.0.0.1", 0))
     sock.connect((ip, int(cfg["tls-listening-port" if transport == "tls" else "listening-port"])))
     if transport == "tls":
         sock = stack.enter_context(ssl.create_default_context().wrap_socket(sock, server_hostname=cfg["realm"]))

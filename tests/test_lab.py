@@ -25,6 +25,18 @@ renderer=module("lab/render.py")
 
 
 class Exercise(unittest.TestCase):
+    def test_local_client_route(self):
+        from contextlib import ExitStack
+        from unittest.mock import call
+        cfg = {"relay-ip": "192.0.2.7", "listening-port": "3478", "tls-listening-port": "5349"}
+        for transport, port in (("udp", 3478), ("tcp", 3478), ("tls", 5349)):
+            with self.subTest(transport=transport), ExitStack() as stack, patch.object(probe.socket, "socket") as factory:
+                client = factory.return_value.__enter__.return_value
+                client.connect.side_effect = ConnectionRefusedError
+                with self.assertRaises(ConnectionRefusedError):
+                    probe.allocate(stack, cfg, transport)
+                client.assert_has_calls([call.bind(("127.0.0.1", 0)), call.connect((cfg["relay-ip"], port))])
+
     def test_frames(self):
         a=probe.attr(6, b"user1")
         key=b"sample"

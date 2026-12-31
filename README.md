@@ -155,6 +155,8 @@ sudo python3 -I lab/check_relay.py --config /etc/turn-lab/turnserver.conf
 
 Expect three lines reporting two-way success over UDP, TCP and TLS client connections. All three use UDP for relay-to-peer traffic. TCP clients are supported even with TCP peer relaying switched off. The probe asks for short-lived allocations and releases them when finished. It validates certificate trust and the DNS name on the TLS connection.
 
+The two test clients bind to loopback and connect to the public listener. That keeps replies to their temporary client ports separate from traffic between the two public relay allocations. Keep the self-address guard and the loopback peer denial in place. A passing local check still needs an external test.
+
 After those checks pass, add the media rules and mirror them at the provider firewall. Limit testing to the agreed class window and trusted client networks where possible.
 
 ```bash
